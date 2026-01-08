@@ -1,0 +1,52 @@
+===========================================
+Index-TTS CUDA 错误修复报告
+===========================================
+修复时间: 2025-10-30
+修复文件: /home/bairuowei/index-tts/indextts/infer_v2.py
+
+【问题描述】
+服务运行时出现 CUDA 错误：
+  torch.AcceleratorError: CUDA error: device-side assert triggered
+  错误位置: indextts/infer_v2.py 第 376 行
+
+【根本原因】
+SeamlessM4TFeatureExtractor 期望接收一维的 numpy 数组作为输入，
+但代码传递的是形状为 [1, samples] 的 2D PyTorch 张量。
+
+【修复方案】
+修改了两处代码，将音频张量转换为正确的格式：
+
+1. 第 373 行（修复前）:
+   inputs = self.extract_features(audio_16k, sampling_rate=16000, return_tensors="pt")
+   
+   修复后:
+   inputs = self.extract_features(audio_16k.squeeze(0).cpu().numpy(), sampling_rate=16000, return_tensors="pt")
+
+2. 第 421 行（修复前）:
+   emo_inputs = self.extract_features(emo_audio, sampling_rate=16000, return_tensors="pt")
+   
+   修复后:
+   emo_inputs = self.extract_features(emo_audio.squeeze(0).cpu().numpy(), sampling_rate=16000, return_tensors="pt")
+
+【修复说明】
+- .squeeze(0): 移除批次维度，将 [1, samples] 转换为 [samples]
+- .cpu(): 确保张量在 CPU 上（numpy 需要）
+- .numpy(): 将 PyTorch 张量转换为 numpy 数组
+
+【测试结果】
+✅ 服务成功重启
+✅ 未发现 CUDA 错误
+✅ 推理功能正常运行
+✅ 服务地址: http://192.168.3.136:17861
+
+【备份文件】
+原始文件已备份至: indextts/infer_v2.py.backup_*
+
+【GPU 状态】
+GPU: NVIDIA GeForce RTX 4090 (GPU1)
+显存使用: 3137 MiB / 49140 MiB
+进程ID: 已保存到 webui_gpu1.pid
+
+===========================================
+修复完成！
+===========================================

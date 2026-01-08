@@ -252,6 +252,9 @@ class LearnedPositionEmbeddings(nn.Module):
         return self.emb(torch.arange(0, sl, device=x.device))
 
     def get_fixed_embedding(self, ind, dev):
+        # 确保索引在有效范围内，防止 CUDA device-side assert
+        max_ind = self.emb.num_embeddings - 1
+        ind = min(max(ind, 0), max_ind)
         return self.emb(torch.tensor([ind], device=dev)).unsqueeze(0)
 
 

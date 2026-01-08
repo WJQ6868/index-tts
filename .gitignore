@@ -29,3 +29,22 @@ desktop.ini
 /checkpoints/*
 !/checkpoints/*.yaml
 /outputs/
+
+# Logs and PID files
+*.log
+*.pid
+logs/
+
+# Models
+models/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+
+# Backup files
+*.bak
+*.backup*
+
+# Temporary files
+=*
